@@ -52,6 +52,7 @@ public class JoyfulDefense : BasePlugin
         SinActionModel sam = opSlot?._sinActionSlot?._sinAction;
         if (sam == null) return;
         Il2CppSystem.Collections.Generic.List<UnitSinModel> currentSinList = sam.currentSinList;
+        Il2CppSystem.Collections.Generic.List<UnitSinModel> readySinList = sam.readySinList;
         if (currentSinList == null) return;
 
         if (!joyfulDict.TryGetValue(sam, out _)) joyfulDict[sam] = false;
@@ -59,24 +60,33 @@ public class JoyfulDefense : BasePlugin
 
         if (!isJoyful)
         {
-            if (currentSinList[0].GetSkill().IsDefense())
+            if (currentSinList[0].SinOption == SIN_OPTION.Defense)
             {
                 Logger.LogFatal("Already def skill");
                 return;
             }
             int defId = sam._unitModel.GetDefaultDefenseSkillID(sam.GetSlotIndex());
             UnitSinModel unitSin = new UnitSinModel(defId, sam._unitModel, sam);
+            UnitSinModel topSin = currentSinList[1];
+            currentSinList.RemoveAt(1);
             currentSinList.Insert(0, unitSin);
+            readySinList.Insert(0, sam.readySin);
+            sam.readySin = topSin;
             joyfulDict[sam] = true;
         }
         else
         {
-            if (!currentSinList[0].GetSkill().IsDefense())
+            if (currentSinList[0].SinOption != SIN_OPTION.Defense)
             {
                 Logger.LogFatal("Not a def skill");
                 return;
             }
             currentSinList.RemoveAt(0);
+            currentSinList.Add(sam.readySin);
+            if (readySinList._size == 0) readySinList.Add(sam.DequeueSin());
+            UnitSinModel nextSin = readySinList[0];
+            sam.readySin = nextSin;
+            readySinList.RemoveAt(0);
             joyfulDict[sam] = false;
         }
 
