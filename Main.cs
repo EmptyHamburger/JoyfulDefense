@@ -152,6 +152,7 @@ public class JoyfulDefense : BasePlugin
         public static void Joyful_StageModel_Init(StageModel __instance)
         {
             joyfulDict.Clear();
+            joyfulDefense.Clear();
         }
 
         [HarmonyPatch(typeof(StageModel), nameof(StageModel.OnStageEnd))]
@@ -159,6 +160,7 @@ public class JoyfulDefense : BasePlugin
         public static void Joyful_StageModel_OnStageEnd(StageModel __instance)
         {
             joyfulDict.Clear();
+            joyfulDefense.Clear();
         }
 
         [HarmonyPatch(typeof(NewOperationController), nameof(NewOperationController.SetData))]
