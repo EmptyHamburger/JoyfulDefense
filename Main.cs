@@ -29,12 +29,13 @@ public class JoyfulDefense : BasePlugin
 {
     public const string GUID = $"{AUTHOR}.{NAME}";
     public const string NAME = "JoyfulDefense";
-    public const string VERSION = "1.0.1";
+    public const string VERSION = "1.0.2";
     public const string AUTHOR = "MT";
 
     public static JoyfulDefense Instance;
     public static ManualLogSource Logger;
     public static readonly Il2CppSystem.Collections.Generic.Dictionary<SinActionModel, bool> joyfulDict = new();
+    public static readonly Il2CppSystem.Collections.Generic.Dictionary<SinActionModel, UnitSinModel> joyfulDefense = new();
 
     public override void Load()
     {
@@ -73,6 +74,7 @@ public class JoyfulDefense : BasePlugin
             readySinList.Insert(0, sam.readySin);
             sam.readySin = topSin;
             joyfulDict[sam] = true;
+            joyfulDefense[sam] = unitSin;
         }
         else
         {
@@ -172,10 +174,17 @@ public class JoyfulDefense : BasePlugin
 
         [HarmonyPatch(typeof(SinActionModel_Player), nameof(SinActionModel_Player.EquipEgoSin))]
         [HarmonyPrefix]
-        public static bool Joyful_SinActionModel_EquipEgoSin(BattleEgoModel ego, bool isOverClock, bool isErodeSkill, SinActionModel_Player __instance)
+        public static void Joyful_SinActionModel_EquipEgoSin(BattleEgoModel ego, bool isOverClock, bool isErodeSkill, SinActionModel_Player __instance)
         {
-            if (joyfulDict.TryGetValue(__instance, out bool isJoyful)) if (isJoyful) return false;
-            return true;
+            // if (joyfulDict.TryGetValue(__instance, out bool isJoyful)) if (isJoyful) egofulDict[__instance] = true;
+            // return true;
+        }
+
+        [HarmonyPatch(typeof(SinActionModel), nameof(SinActionModel.UnEquipEgoSinAndReturnOriginSin))]
+        [HarmonyPrefix]
+        public static void Joyful_SinActionModel_UnEquipEgoSinAndReturnOriginSin(BattleEgoModel ego, bool isReturn, bool needReselect, SinActionModel __instance)
+        {
+            if (joyfulDict.TryGetValue(__instance, out bool isJoyful) && isJoyful && joyfulDefense.TryGetValue(__instance, out UnitSinModel pushedInDef)) ego._originSin = pushedInDef;
         }
     }
 }
